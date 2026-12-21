@@ -500,18 +500,11 @@ jobs:
               (.status.traffic[]? | select(.tag == "prev-stable" and .revisionName != $cur) | .revisionName) // empty
             ' | head -n1)"
           fi
+          # Seguridad: nunca elegir automáticamente una revisión histórica arbitraria.
+          # Si falta prev-stable, exigir un nombre explícito de revisión para rollback.
           if [ -z "${TARGET_REV}" ]; then
-            TARGET_REV="$(gcloud run revisions list \
-              --project="${GCP_PROJECT_ID}" \
-              --region="${GCP_REGION}" \
-              --service="${CLOUD_RUN_SERVICE}" \
-              --sort-by="~metadata.creationTimestamp" \
-              --format=json | jq -r --arg cur "${CURRENT_REV}" '
-                [.[] | select(
-                  .metadata.name != $cur and
-                  ([.status.conditions[]? | select(.type == "Ready") | .status][0] == "True")
-                ) | .metadata.name][0] // empty
-              ')"
+            echo "::error::No existe la etiqueta prev-stable. Indicá rollback_revision con una revisión previamente verificada."
+            exit 1
           fi
 
           if [ -z "${TARGET_REV}" ]; then
