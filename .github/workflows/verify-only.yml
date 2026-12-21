@@ -2,6 +2,9 @@ name: Verify Only (No GCP / No Deploy)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 # Evita corridas simultáneas sobre la misma rama (sin bloquear el workflow de producción)
 concurrency:
